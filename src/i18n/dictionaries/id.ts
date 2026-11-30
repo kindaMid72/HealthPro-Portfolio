@@ -105,12 +105,14 @@ export const id = {
     empty: 'Informasi kontak segera hadir.',
     email: 'Email',
     socialMedia: 'Media sosial',
+    socialMediaIntro: 'Ikuti informasi dan edukasi kesehatan THT melalui akun resmi berikut.',
     whatsappAt: 'WhatsApp — {location}',
     phoneAt: 'Telepon — {location}',
   },
   footer: {
     navigationAria: 'Navigasi footer',
     navigationHeading: 'Navigasi',
+    socialMediaAria: 'Media sosial resmi',
     disclaimer:
       'Informasi yang tersaji di website ini bersifat umum dan tidak menggantikan konsultasi medis langsung. Untuk keperluan medis, silakan hubungi dokter secara langsung.',
     backToTop: 'Kembali ke atas',
@@ -270,6 +272,7 @@ export const id = {
     address: 'Alamat',
     practiceHours: 'Jam praktik',
     articles: 'Artikel edukasi kesehatan',
+    socialMedia: 'Media sosial',
     links: 'Tautan',
     mainPage: 'Halaman utama',
     mainPageDesc: 'profil lengkap',

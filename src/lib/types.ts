@@ -8,6 +8,13 @@
  */
 
 import { z } from 'zod';
+import {
+  SocialAccountSchema,
+  type SocialAccount,
+  type SocialPlatform,
+} from './social';
+
+export type { SocialAccount, SocialPlatform };
 
 // ---------------------------------------------------------------------------
 // "Profile" Tab — 1 row of data, column = field
@@ -30,6 +37,7 @@ export const ProfileSchema = z.object({
   booking_url: z.union([z.string().url(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
   email: z.union([z.string().email(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
   social_links: z.string().optional(),
+  social_accounts: z.array(SocialAccountSchema).default([]),
   personal_story: z.string().optional(),
   hero_tagline: z.string().optional(),
   hero_booking_label: z.string().optional(),

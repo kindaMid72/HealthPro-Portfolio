@@ -12,6 +12,7 @@ import { en as enDictionary } from "@/i18n/dictionaries/en";
 import { format } from "@/i18n/format";
 import { ensureSentence } from "./meta-text";
 import type { DaySlot } from "./schedule";
+import { parseSocialAccounts } from "./social";
 import type { Location, Profile } from "./types";
 
 /** Canonical host without "www." — must match property in Google Search Console */
@@ -30,15 +31,13 @@ export function splitList(value: string | undefined): string[] {
     .filter(Boolean);
 }
 
-/** Extract valid https URLs from social_links field (separated by | , ; space or newline) */
+/** Extract valid https URLs from social_links field (structured JSON or legacy separated URLs) */
 export function parseSocialLinks(value: string | undefined): string[] {
-  if (!value) return [];
-  return value
-    .split(/[|,;\s]+/)
-    .map((s) => s.trim())
-    .filter((s) => {
+  return parseSocialAccounts(value)
+    .map((account) => account.url)
+    .filter((url) => {
       try {
-        return new URL(s).protocol === "https:";
+        return new URL(url).protocol === "https:";
       } catch {
         return false;
       }

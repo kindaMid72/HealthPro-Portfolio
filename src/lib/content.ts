@@ -49,6 +49,7 @@ import {
 } from './articles';
 import { isProperServiceDescription } from './service-content';
 import { uniqueSlugs } from './slug';
+import { parseSocialAccounts } from './social';
 import { countWords, extractPlainText } from './tiptap';
 import {
   type ArticleCategory,
@@ -69,7 +70,14 @@ export const PAGE_SIZE = 9;
 
 function loadFallbackProfile(): Profile {
   try {
-    return ProfileSchema.parse(fallbackProfileJson);
+    const parsed = ProfileSchema.parse(fallbackProfileJson);
+    return {
+      ...parsed,
+      social_accounts:
+        parsed.social_accounts.length > 0
+          ? parsed.social_accounts
+          : parseSocialAccounts(parsed.social_links),
+    };
   } catch {
     return {
       full_name: '[BELUM DIISI]',
@@ -80,6 +88,7 @@ function loadFallbackProfile(): Profile {
       experience_history: '[BELUM DIISI]',
       booking_url: undefined,
       email: undefined,
+      social_accounts: [],
     };
   }
 }
@@ -165,6 +174,7 @@ export const getProfile = cache(async (locale: Locale = 'id'): Promise<Profile> 
       booking_url: row.bookingUrl || undefined,
       email: row.email || undefined,
       social_links: row.socialLinks || undefined,
+      social_accounts: parseSocialAccounts(row.socialLinks),
       personal_story:
         (isEn && trans.personalStory.trim()) ||
         row.personalStory ||

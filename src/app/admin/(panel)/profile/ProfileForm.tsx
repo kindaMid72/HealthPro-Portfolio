@@ -13,6 +13,7 @@ import {
   saveProfileAction,
 } from '../../profile/actions';
 import { HERO_LIMITS } from '@/lib/hero';
+import SocialLinksEditor from './SocialLinksEditor';
 
 function parseItems(value: string): string[] {
   return value
@@ -251,14 +252,6 @@ export default function ProfileForm({
                 onChange={(e) => updateField('email', e.target.value)}
                 placeholder="dokter@domain.id"
               />
-              <TextAreaField
-                label="Tautan sosial / profil eksternal"
-                hint="Pisahkan dengan baris baru atau |."
-                rows={2}
-                value={form.socialLinks}
-                onChange={(e) => updateField('socialLinks', e.target.value)}
-                placeholder="https://instagram.com/..."
-              />
             </div>
           </Card>
         </div>
@@ -361,6 +354,11 @@ export default function ProfileForm({
               />
             </div>
           </Card>
+
+          <SocialLinksEditor
+            value={form.socialAccounts}
+            onChange={(next) => updateField('socialAccounts', next)}
+          />
 
           {/* English version (optional) */}
           <Card

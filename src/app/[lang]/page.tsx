@@ -72,6 +72,7 @@ export default async function Home({ params }: HomePageProps) {
       <ContactSection
         profile={profile}
         locations={locations}
+        locale={locale}
         dict={dict}
         surface={articles.length > 0}
       />

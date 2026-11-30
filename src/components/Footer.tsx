@@ -5,8 +5,10 @@ import type { Dictionary } from '@/i18n/dictionaries/id';
 import { format } from '@/i18n/dictionary';
 import { localePath } from '@/i18n/path';
 import { NAV_LINKS } from '@/lib/nav';
+import { formatSocialDisplayLabel, getSocialPlatformLabel } from '@/lib/social';
 import type { Profile } from '@/lib/types';
 import BrandMark from './BrandMark';
+import SocialIcon from './SocialIcon';
 
 interface FooterProps {
   profile: Profile;
@@ -16,6 +18,7 @@ interface FooterProps {
 
 export default function Footer({ profile, locale, dict }: FooterProps) {
   const year = new Date().getFullYear();
+  const socials = profile.social_accounts;
 
   return (
     <footer id="footer" className="bg-primary-dark px-4 py-12 text-white/80 md:px-6">
@@ -31,6 +34,31 @@ export default function Footer({ profile, locale, dict }: FooterProps) {
             </div>
             {profile.sub_specialty && (
               <p className="mt-4 max-w-sm leading-relaxed text-white/70">{profile.sub_specialty}</p>
+            )}
+            {socials.length > 0 && (
+              <div
+                aria-label={dict.footer.socialMediaAria}
+                className="mt-5 flex flex-wrap gap-2"
+              >
+                {socials.map((acc, idx) => {
+                  const platformLabel = getSocialPlatformLabel(acc.platform, locale);
+                  const displayLabel = formatSocialDisplayLabel(acc);
+                  return (
+                    <a
+                      key={`${acc.url}-${idx}`}
+                      href={acc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${platformLabel}: ${displayLabel}`}
+                      title={`${platformLabel}: ${displayLabel}`}
+                      className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
+                    >
+                      <SocialIcon platform={acc.platform} size={15} className="shrink-0" />
+                      <span className="max-w-[11rem] truncate">{displayLabel}</span>
+                    </a>
+                  );
+                })}
+              </div>
             )}
           </div>
 
