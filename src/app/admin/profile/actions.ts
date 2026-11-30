@@ -8,6 +8,12 @@ import { cleanHeroText, validateHeroFields } from '@/lib/hero';
 import { deleteImageIfUnused } from '@/lib/images';
 import { revalidatePublicSite } from '@/lib/revalidate';
 import { requireUser } from '@/lib/session';
+import {
+  cleanSocialAccounts,
+  serializeSocialAccounts,
+  validateSocialAccounts,
+  type SocialAccount,
+} from '@/lib/social';
 import { actionErrorMessage } from '@/lib/action-error';
 
 export interface ProfileTranslationInput {
@@ -34,7 +40,7 @@ export interface SaveProfileInput {
   organizations: string;
   bookingUrl: string;
   email: string;
-  socialLinks: string;
+  socialAccounts: SocialAccount[];
   personalStory: string;
   heroTagline: string;
   heroBookingLabel: string;
@@ -80,6 +86,12 @@ export async function saveProfileAction(
     };
   }
 
+  const socialAccounts = cleanSocialAccounts(input.socialAccounts ?? []);
+  const socialError = validateSocialAccounts(socialAccounts);
+  if (socialError) {
+    return { success: false, error: socialError };
+  }
+
   const hero = {
     tagline: cleanHeroText(input.heroTagline),
     bookingLabel: cleanHeroText(input.heroBookingLabel),
@@ -122,7 +134,7 @@ export async function saveProfileAction(
       organizations: input.organizations.trim(),
       bookingUrl,
       email,
-      socialLinks: input.socialLinks.trim(),
+      socialLinks: serializeSocialAccounts(socialAccounts),
       personalStory: input.personalStory.trim(),
       heroTagline: hero.tagline,
       heroBookingLabel: hero.bookingLabel,

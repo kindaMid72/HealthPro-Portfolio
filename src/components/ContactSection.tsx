@@ -1,12 +1,14 @@
 import { Fragment, type ReactNode } from 'react';
-import { ArrowRight, Globe, Mail, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
+import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionaries/id';
 import { format } from '@/i18n/dictionary';
 import { toWaLink } from '@/lib/cta';
 import { formatPhoneId } from '@/lib/format';
-import { parseSocialLinks } from '@/lib/seo';
+import { formatSocialDisplayLabel, getSocialPlatformLabel } from '@/lib/social';
 import type { Location, Profile } from '@/lib/types';
 import SectionHeading from './SectionHeading';
+import SocialIcon from './SocialIcon';
 
 interface ContactRowProps {
   id: string;
@@ -57,17 +59,10 @@ function ContactRow({
   );
 }
 
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 interface ContactSectionProps {
   profile: Profile;
   locations: Location[];
+  locale: Locale;
   dict: Dictionary;
   surface?: boolean;
 }
@@ -75,12 +70,14 @@ interface ContactSectionProps {
 export default function ContactSection({
   profile,
   locations,
+  locale,
   dict,
   surface = true,
 }: ContactSectionProps) {
   const locationsWithContact = locations.filter((l) => l.whatsapp || l.phone);
-  const socials = parseSocialLinks(profile.social_links);
-  const hasAnyContact = locationsWithContact.length > 0 || !!profile.email || socials.length > 0;
+  const socials = profile.social_accounts;
+  const hasDirectContacts = locationsWithContact.length > 0 || !!profile.email;
+  const hasAnyContact = hasDirectContacts || socials.length > 0;
 
   return (
     <section
@@ -102,51 +99,97 @@ export default function ContactSection({
             {dict.contact.empty}
           </p>
         ) : (
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            {locationsWithContact.map((loc, i) => (
-              <Fragment key={`loc-${i}`}>
-                {loc.whatsapp && toWaLink(loc.whatsapp) && (
+          <>
+            {hasDirectContacts && (
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {locationsWithContact.map((loc, i) => (
+                  <Fragment key={`loc-${i}`}>
+                    {loc.whatsapp && toWaLink(loc.whatsapp) && (
+                      <ContactRow
+                        id={`contact-wa-item-${i}`}
+                        icon={<MessageCircle size={20} />}
+                        label={format(dict.contact.whatsappAt, { location: loc.location_name })}
+                        href={toWaLink(loc.whatsapp) ?? '#'}
+                        displayText={formatPhoneId(loc.whatsapp)}
+                        isExternal
+                      />
+                    )}
+                    {loc.phone && (
+                      <ContactRow
+                        id={`contact-phone-item-${i}`}
+                        icon={<Phone size={20} />}
+                        label={format(dict.contact.phoneAt, { location: loc.location_name })}
+                        href={`tel:${loc.phone}`}
+                        displayText={formatPhoneId(loc.phone)}
+                      />
+                    )}
+                  </Fragment>
+                ))}
+                {profile.email && (
                   <ContactRow
-                    id={`contact-wa-item-${i}`}
-                    icon={<MessageCircle size={20} />}
-                    label={format(dict.contact.whatsappAt, { location: loc.location_name })}
-                    href={toWaLink(loc.whatsapp) ?? '#'}
-                    displayText={formatPhoneId(loc.whatsapp)}
-                    isExternal
+                    id="contact-email-item"
+                    icon={<Mail size={20} />}
+                    label={dict.contact.email}
+                    href={`mailto:${profile.email}`}
+                    displayText={profile.email}
                   />
                 )}
-                {loc.phone && (
-                  <ContactRow
-                    id={`contact-phone-item-${i}`}
-                    icon={<Phone size={20} />}
-                    label={format(dict.contact.phoneAt, { location: loc.location_name })}
-                    href={`tel:${loc.phone}`}
-                    displayText={formatPhoneId(loc.phone)}
-                  />
-                )}
-              </Fragment>
-            ))}
-            {profile.email && (
-              <ContactRow
-                id="contact-email-item"
-                icon={<Mail size={20} />}
-                label={dict.contact.email}
-                href={`mailto:${profile.email}`}
-                displayText={profile.email}
-              />
+              </div>
             )}
-            {socials.map((url) => (
-              <ContactRow
-                key={url}
-                id={`contact-social-${hostname(url)}`}
-                icon={<Globe size={20} />}
-                label={dict.contact.socialMedia}
-                href={url}
-                displayText={hostname(url)}
-                isExternal
-              />
-            ))}
-          </div>
+
+            {socials.length > 0 && (
+              <div
+                id="media-sosial"
+                className={hasDirectContacts ? 'mt-8 border-t border-border pt-8' : ''}
+              >
+                <h3 className="text-base font-semibold text-text-heading">
+                  {dict.contact.socialMedia}
+                </h3>
+                <p className="mt-1 text-sm text-text-muted">
+                  {dict.contact.socialMediaIntro}
+                </p>
+                <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {socials.map((acc, idx) => {
+                    const platformLabel = getSocialPlatformLabel(acc.platform, locale);
+                    const displayText = formatSocialDisplayLabel(acc);
+                    return (
+                      <a
+                        key={`${acc.url}-${idx}`}
+                        id={`contact-social-${idx}`}
+                        href={acc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${platformLabel} — ${displayText}`}
+                        className="card-clinical card-clinical-interactive group flex min-w-0 max-w-full items-center justify-between gap-3.5 overflow-hidden p-4"
+                      >
+                        <span className="flex min-w-0 flex-1 items-center gap-3.5">
+                          <span
+                            aria-hidden="true"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary transition-colors group-hover:bg-primary group-hover:text-white"
+                          >
+                            <SocialIcon platform={acc.platform} size={20} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-xs font-semibold uppercase tracking-wider text-text-muted">
+                              {platformLabel}
+                            </span>
+                            <span className="block truncate font-semibold text-text-heading group-hover:text-primary">
+                              {displayText}
+                            </span>
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          size={16}
+                          aria-hidden="true"
+                          className="shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                        />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>

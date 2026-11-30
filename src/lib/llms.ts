@@ -5,6 +5,7 @@ import { ensureSentence } from '@/lib/meta-text';
 import { getAllSiteData, getPublishedArticles } from '@/lib/content';
 import { getSiteUrl, splitList } from '@/lib/seo';
 import { describeHours } from '@/lib/schedule';
+import { formatSocialDisplayLabel, getSocialPlatformLabel } from '@/lib/social';
 
 export async function buildLlmsTxt(locale: Locale): Promise<string> {
   const dict = await getDictionaryFor(locale);
@@ -67,6 +68,13 @@ export async function buildLlmsTxt(locale: Locale): Promise<string> {
     articles.map(
       (a) =>
         `- [${a.title}](${absoluteUrl(locale, `/artikel/${a.slug}`)}) [${a.categoryLabel}]: ${a.excerpt || a.title}`,
+    ),
+  );
+  section(
+    dict.llms.socialMedia,
+    profile.social_accounts.map(
+      (acc) =>
+        `- [${getSocialPlatformLabel(acc.platform, locale)} — ${formatSocialDisplayLabel(acc)}](${acc.url})`,
     ),
   );
   section(dict.llms.links, [

@@ -6,6 +6,7 @@ import {
   profileTranslations as profileTranslationsTable,
 } from '@/db/schema';
 import { requireUser } from '@/lib/session';
+import { parseSocialAccounts } from '@/lib/social';
 import ProfileForm from './ProfileForm';
 
 export default async function AdminProfilePage() {
@@ -24,7 +25,7 @@ export default async function AdminProfilePage() {
     <div className="space-y-6">
       <PageHeader
         title="Profil & Kredensial Dokter"
-        description="Perbarui biodata, riwayat pendidikan, pengalaman klinis, foto profil, dan tautan booking global."
+        description="Perbarui biodata, riwayat pendidikan, pengalaman klinis, foto profil, media sosial, dan tautan booking global."
       />
 
       <ProfileForm
@@ -39,7 +40,7 @@ export default async function AdminProfilePage() {
           organizations: row?.organizations ?? '',
           bookingUrl: row?.bookingUrl ?? '',
           email: row?.email ?? '',
-          socialLinks: row?.socialLinks ?? '',
+          socialAccounts: parseSocialAccounts(row?.socialLinks),
           personalStory: row?.personalStory ?? '',
           heroTagline: row?.heroTagline ?? '',
           heroBookingLabel: row?.heroBookingLabel ?? '',

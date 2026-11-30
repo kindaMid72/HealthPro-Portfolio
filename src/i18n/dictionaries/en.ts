@@ -114,12 +114,14 @@ export const en: Dictionary = {
     empty: 'Contact information coming soon.',
     email: 'Email',
     socialMedia: 'Social media',
+    socialMediaIntro: 'Follow official channels for ENT health education and practice updates.',
     whatsappAt: 'WhatsApp — {location}',
     phoneAt: 'Phone — {location}',
   },
   footer: {
     navigationAria: 'Footer navigation',
     navigationHeading: 'Navigation',
+    socialMediaAria: 'Official social media',
     disclaimer:
       'The information on this website is for general educational purposes and does not replace direct medical consultation. For medical needs, please consult a physician directly.',
     backToTop: 'Back to top',
@@ -279,6 +281,7 @@ export const en: Dictionary = {
     address: 'Address',
     practiceHours: 'Practice hours',
     articles: 'Health education articles',
+    socialMedia: 'Social media',
     links: 'Links',
     mainPage: 'Homepage',
     mainPageDesc: 'full profile',
